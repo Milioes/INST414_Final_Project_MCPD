@@ -158,4 +158,4 @@ I used an AI assistant to help structure the notebook and review my code for dat
 ## Links
 
 - Data source: https://data.montgomerycountymd.gov/Public-Safety/Crime/icn6-v9z3/about_data
-- Medium post:
+- Medium post: https://medium.com/inst414-data-science-tech/0c650569b5e6
