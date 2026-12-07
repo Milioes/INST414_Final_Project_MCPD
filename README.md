@@ -4,7 +4,7 @@
 
 Emilio Sanchez San Martin
 
-This repository extends my Module 1 network analysis, [*Mapping Montgomery County Communities to Reported Crime Categories Using Network Analysis*](https://medium.com/inst414-data-science-tech/inst414fa26m01-mapping-montgomery-county-communities-to-reported-crime-categories-using-network-f6e8454549f8) ([original code](https://github.com/Milioes/INST414-Module1_Milioes)), from a three-week snapshot to eleven complete months of 2026 reporting, and adds a supervised regression component.
+This repository extends my Module 1 network analysis, [*Mapping Montgomery County Communities to Reported Crime Categories Using Network Analysis*](https://medium.com/inst414-data-science-tech/inst414fa26m01-mapping-montgomery-county-communities-to-reported-crime-categories-using-network-f6e8454549f8), from a three-week snapshot to eleven complete months of 2026 reporting, and adds a supervised regression component.
 
 ---
 
