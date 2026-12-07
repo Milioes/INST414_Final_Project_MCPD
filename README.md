@@ -35,35 +35,32 @@ This repository extends my Module 1 network analysis, [*Mapping Montgomery Count
 | Monthly panel | 18 communities × 11 months |
 | Modeling rows | 162 (18 communities × 9 target months, Mar–Nov) |
 
-This dataset can be revised after investigations. **The CSV snapshot is preserved in this repository** so the results are reproducible; a fresh download will not match exactly.
+This dataset can be revised after investigations. **I included the original CSV so others can run my code using the same data**.
 
-### Worth flagging/mentioning
-
-**Repeated `CR Number` values are separate offenses, not duplicates.** 1,367 reports in the study period span multiple rows, each with a different `Offence Code` and `Crime Name3`. There are zero fully identical rows, and `CR Number` and `Incident ID` map one-to-one. Dropping repeated report numbers would have deleted real offenses and understated variety for exactly the multi-offense incidents. The notebook keeps all three counts distinct: offense records (25,082), unique reports (23,537), and distinct categories (47).
+**Repeated `CR Number` values are separate offenses, not duplicates.** 1,367 reports in the study period span multiple rows, each with a different `Offence Code` and `Crime Name3`. Dropping repeated report numbers would have deleted real offenses. The notebook keeps all three counts distinct: offense records (25,082), unique reports (23,537), and distinct categories (47).
 
 ---
 
 ### Method 1 — Network science
 
-A **bipartite, undirected, weighted** graph. Community nodes are standardized `City` values; crime-category nodes are `Crime Name2` values. An edge exists where that category was reported in that community; the weight is the number of qualifying offense records.
-
+I created a network connecting communities to reported crime categories.
 - **Degree** = distinct crime categories connected to a community (variety)
 - **Weighted degree** = qualifying offense records on those connections (volume)
 - **Unique incidents** = distinct `CR Number` values (reports)
 
-Graph measures are verified against independent `groupby` aggregations.
+I checked my network results against the original data to make sure they matched
 
 ### Method 2 — Supervised learning, regression
 
 **Target (Y):** the number of distinct `Crime Name2` categories in a community during the target month. A count, so this is regression.
 
-**Features (X):** 18 features, all from months strictly before the target month — lag-1 and lag-2 degree, offense records and unique incidents; 2- and 3-month rolling means of each; prior-month shares of the four broad `Crime Name1` groups; target-month calendar number; and one-hot encoded community.
+**Features (X):** I used information from previous months to make predictions. — lag-1 and lag-2 degree, offense records and unique incidents; 2- and 3-month rolling means of each; prior-month shares of the four broad `Crime Name1` groups; target-month calendar number; and community.
 
-**Community selection rule (fixed before any test month is touched):** a community enters the monthly panel if it has ≥1 qualifying record in **every month from January through August 2026** — exactly the window the training targets come from. This yields 18 communities covering 99.3% of study-period records. The rule never inspects September–November.
+**Community selection rule:** a community enters the monthly panel if it has ≥1 qualifying record in **every month from January through August 2026** — exactly the window the training targets come from. This produces 18 communities covering 99.3% of study-period records. The rule never inspects September–November.
 
-**Split:** chronological, never random. Training targets are March–August 2026 (108 rows); test targets are September–November 2026 (54 rows).
+**Split:** I selected communities using January–August data, before the testing period. Training targets are March–August 2026 (108 rows); test targets are September–November 2026 (54 rows).
 
-**Tuning:** expanding-window validation inside the training months only (train Mar–Apr → validate May; train Mar–May → validate Jun; and so on). No calendar target month appears on both sides of a fold.
+**Tuning:** I tested different model settings using only the training data. (train Mar–Apr → validate May; train Mar–May → validate Jun; and so on).
 
 **Models:** persistence baseline (predict last month's count), `DecisionTreeRegressor`, and `Ridge` for comparison.
 
@@ -83,7 +80,7 @@ Graph measures are verified against independent `groupby` aggregations.
 | Rockville | 41 | 2,643 | 2,454 |
 | Bethesda | 41 | 2,175 | 2,041 |
 
-Over eleven months, degree saturates: five communities sit within two categories of each other while their offense volumes differ by roughly fivefold. Gaithersburg matches Silver Spring on variety with about a fifth of the records. Variety and volume are genuinely different rankings.
+After eleven months, several communities had nearly the same number of different categories. Five communities sit within two categories of each other while their offense volumes vary. Gaithersburg matches Silver Spring in variety with about a fifth of the records. Variety and volume are genuinely different rankings = The number of different categories doesn't tell us how many offenses were reported.
 
 ### Model comparison (test = September–November 2026)
 
@@ -98,7 +95,7 @@ Over eleven months, degree saturates: five communities sit within two categories
 
 The decision tree improves on the baseline by **6.9%** in test MAE, Ridge by **15.5%**.
 
-**Per-month, that advantage is not stable:**
+**However, the models didn't perform better every month.**
 
 | Target month | Baseline MAE | Decision tree MAE | Ridge MAE |
 |---|---|---|---|
@@ -106,17 +103,17 @@ The decision tree improves on the baseline by **6.9%** in test MAE, Ridge by **1
 | 2026-10 | 3.111 | **3.282** | **3.330** |
 | 2026-11 | 2.722 | 2.733 | 2.013 |
 
-Both models are worse than doing nothing in October. Neither is dependably better than persistence.
+Both models did worse than simply using the previous month's number in October.
 
 **On R²:** every model, including the do-nothing baseline, scores above 0.85. That reflects how different the communities are from each other (Silver Spring ~35 categories a month, Boyds ~5), not forecasting skill. MAE against the persistence baseline is the honest comparison.
 
-**What the tree relies on:** permutation importance is dominated by `Degree_roll3` (+3.86 MAE if shuffled) and `Incidents_roll2` (+2.36). Most other features, including all the broad-category shares, score at or near zero. Smoothed recent history carries the signal; the extra detail is noise at this sample size.
+**What the tree relies on:** permutation importance is dominated by `Degree_roll3` (+3.86 MAE if shuffled) and `Incidents_roll2` (+2.36). Most other features, including all the broad-category shares, score at or near zero."The model relied mostly on the averages from previous months.
 
 ### Conclusions
 
 1. **Silver Spring and Gaithersburg tie for the broadest reported category variety** at 43 of 47 categories. More usefully, degree stops discriminating among large communities over a full year, so variety and volume must be read as separate questions.
-2. **Regression helped modestly and unreliably.** Prior-month network measures contain some signal, but not enough for a monthly forecast an analyst should depend on. The one portable finding is that a smoothed three-month average predicted better than last month alone — a concrete thing to retest on a longer history.
-3. **The monthly panel is more useful than the model.** Derwood dropping from the high teens to 11 categories for two consecutive months is exactly the kind of flag worth human review, and the panel surfaces it with no machine learning at all. In Derwood's November case the persistence baseline was exactly right while the tree was off by 6.9.
+2. **Regression helped modestly and unreliably.** Prior-month network measures contain some signal, but not enough for a monthly forecast an analyst should depend on. The finding is that a smoothed three-month average predicted better than last month alone — a concrete thing to retest on a longer history.
+3. **The monthly panel is more useful than the model.** Derwood dropping from the high teens to 11 categories for two consecutive months is a change that MCPD analysts could investigate, and the model appears not to be necessary to use. In Derwood's November case, the persistence baseline was exactly right, while the tree was off by 6.9.
 
 ---
 
