@@ -44,6 +44,7 @@ This dataset can be revised after investigations. **I included the original CSV 
 ### Method 1 — Network science
 
 I created a network connecting communities to reported crime categories.
+
 - **Degree** = distinct crime categories connected to a community (variety)
 - **Weighted degree** = qualifying offense records on those connections (volume)
 - **Unique incidents** = distinct `CR Number` values (reports)
