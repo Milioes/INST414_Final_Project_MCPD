@@ -131,17 +131,6 @@ scikit-learn>=1.2
 
 ---
 
-### Generated tables
-
-`table_01` cleaning summary · `table_02` network statistics · `table_03` community–category edges · `table_04` monthly category variety · `table_05` monthly offense records · `table_06` monthly variability · `table_07` community-month panel · `table_08` modeling dataset · `table_09` tree validation grid · `table_10` model comparison · `table_11` error by month · `table_12` permutation importance · `table_13` five largest errors · `table_14` all test predictions · `table_15` validation checks · `table_16` data snapshot
-
----
-
-## Validation
-
-The notebook runs 26 checks as executable assertions, covering: source row counts, agency filtering, category exclusion, timestamp parsing, missing communities and categories, duplicate rows, `CR Number`/`Incident ID` consistency, offense-record versus report counts, December exclusion, study-period length, graph degree against grouped counts, graph weighted degree against grouped totals, edge-weight totals, panel selection, grid completeness, missing feature values, target exclusion from features, lag alignment against actual previous-month values, train/test month separation, fold separation, baseline correctness, finite predictions, and reproducible model settings. All 26 pass.
-
-These confirm the code does what is described. They cannot confirm the underlying records are accurate — a handful of reports should still be checked by hand against the county portal.
 
 ## Limitations
 
