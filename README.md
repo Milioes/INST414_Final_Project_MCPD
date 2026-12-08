@@ -112,9 +112,9 @@ Both models did worse than simply using the previous month's number in October.
 
 ### Conclusions
 
-1. **Silver Spring and Gaithersburg tie for the broadest reported category variety** at 43 of 47 categories. More usefully, degree stops discriminating among large communities over a full year, so variety and volume must be read as separate questions.
-2. **Regression helped modestly and unreliably.** Prior-month network measures contain some signal, but not enough for a monthly forecast an analyst should depend on. The finding is that a smoothed three-month average predicted better than last month alone — a concrete thing to retest on a longer history.
-3. **The monthly panel is more useful than the model.** Derwood dropping from the high teens to 11 categories for two consecutive months is a change that MCPD analysts could investigate, and the model appears not to be necessary to use. In Derwood's November case, the persistence baseline was exactly right, while the tree was off by 6.9.
+1. **Silver Spring and Gaithersburg tie for the broadest reported category variety** at 43 of 47 categories.
+2. **Regression helped modestly and unreliably.** Prior-month network measures contain some signal, but not enough for a monthly forecast an analyst should depend on.
+3. **The monthly model is more useful than the model.** Derwood dropping from the high teens to 11 categories for two consecutive months is a change that MCPD analysts could investigate, and the model appears not to be necessary to use. In Derwood's November case, the persistence baseline was exactly right, while the tree was off by 6.9.
 
 ---
 
